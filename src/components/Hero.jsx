@@ -1,86 +1,104 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Canvas } from "@react-three/fiber";
-import { Float, Stars, TorusKnot } from "@react-three/drei";
-import profile from "../assets/your-image.jpg"; // make sure path is correct
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import profile from "../assets/your-image.jpg";
 
-function HeroScene() {
-  return (
-    <Canvas camera={{ position: [0, 0, 5], fov: 42 }} dpr={[1, 1.5]}>
-      <ambientLight intensity={0.7} />
-      <pointLight position={[3, 3, 4]} intensity={18} color="#38bdf8" />
-      <pointLight position={[-3, -2, 2]} intensity={10} color="#818cf8" />
-      <Stars radius={5} depth={4} count={70} factor={1.5} saturation={0} fade speed={0.35} />
-      <Float speed={1.4} rotationIntensity={0.7} floatIntensity={0.8}>
-        <TorusKnot args={[1.15, 0.035, 128, 16]} rotation={[0.4, 0.2, 0]}>
-          <meshStandardMaterial color="#38bdf8" emissive="#0e7490" emissiveIntensity={1.8} metalness={0.8} roughness={0.2} wireframe />
-        </TorusKnot>
-      </Float>
-    </Canvas>
-  );
-}
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950";
 
 export function Hero({ text }) {
   const { scrollYProgress } = useScroll();
   const yBg = useTransform(scrollYProgress, [0, 1], [0, 300]);
   const yText = useTransform(scrollYProgress, [0, 1], [0, 150]);
+  const tiltX = useSpring(0, { stiffness: 220, damping: 18 });
+  const tiltY = useSpring(0, { stiffness: 220, damping: 18 });
+
+  const handlePhotoMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX.set(-y * 16);
+    tiltY.set(x * 16);
+  };
+
+  const handlePhotoMouseLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
 
   return (
-    <section id="home" className="h-screen flex flex-col md:flex-row items-center justify-between px-10 relative overflow-hidden">
-      <motion.div style={{ y: yBg }} className="absolute left-20 top-40 w-80 h-80 bg-cyan-400/20 blur-3xl rounded-full"></motion.div>
-      <motion.div style={{ y: yBg }} className="absolute right-20 bottom-20 w-80 h-80 bg-purple-500/20 blur-3xl rounded-full"></motion.div>
-      
-      <div className="md:w-1/2 z-10">
-        <motion.p
-          initial={{ opacity: 0, x: -18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mb-5 inline-flex items-center gap-3 border border-cyan-300/20 bg-slate-900/50 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-cyan-300 backdrop-blur-sm"
-        >
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]" />
-          Abhishek Singh / Software Engineer
-        </motion.p>
-        <motion.h1 
+    <section
+      id="home"
+      className="min-h-screen py-14 md:py-0 flex flex-col md:flex-row items-center justify-center md:justify-between gap-12 md:gap-8 px-5 sm:px-10 relative overflow-hidden"
+    >
+      <motion.div style={{ y: yBg }} className="absolute left-4 sm:left-20 top-24 sm:top-40 w-64 sm:w-80 h-64 sm:h-80 bg-cyan-400/20 blur-3xl rounded-full pointer-events-none" />
+      <motion.div style={{ y: yBg }} className="absolute right-4 sm:right-20 bottom-16 sm:bottom-20 w-64 sm:w-80 h-64 sm:h-80 bg-purple-500/20 blur-3xl rounded-full pointer-events-none" />
+
+      <div className="w-full md:w-1/2 z-10 text-left">
+        <motion.h1
           style={{ y: yText }}
-          initial={{ opacity: 0, y: 50 }} 
+          initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 text-transparent bg-clip-text font-display tracking-tight leading-tight"
+          className="text-4xl sm:text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 text-transparent bg-clip-text font-display tracking-tight leading-tight"
         >
           Hi I'm <br /> Full-Stack Developer
         </motion.h1>
-        <motion.p style={{ y: yText }} className="mt-4 text-cyan-400 text-xl font-medium tracking-wide">{text}</motion.p>
-        <motion.p style={{ y: yText }} className="mt-4 text-gray-400 max-w-md text-lg leading-relaxed">
+
+        <motion.p
+          style={{ y: yText }}
+          className="mt-4 text-cyan-600 dark:text-cyan-400 text-lg sm:text-xl font-medium tracking-wide min-h-[1.75rem] leading-7 flex items-center"
+          aria-live="polite"
+        >
+          <span>{text || "\u00A0"}</span>
+          <span className="inline-block w-[2px] h-5 ml-1 bg-cyan-400 animate-pulse shrink-0" aria-hidden="true" />
+        </motion.p>
+
+        <motion.p style={{ y: yText }} className="mt-4 text-slate-600 dark:text-gray-400 max-w-md text-base sm:text-lg leading-relaxed">
           Building modern web applications and solving real-world problems.
         </motion.p>
-        
-        <motion.div style={{ y: yText }} className="mt-8 flex gap-4">
-          <a href="#projects" className="px-8 py-3 bg-cyan-400 text-black font-semibold rounded-xl hover:scale-105 hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all duration-300">
+
+        <motion.div style={{ y: yText }} className="mt-8 flex flex-wrap gap-3 sm:gap-4">
+          <a
+            href="#projects"
+            className={`px-6 sm:px-8 py-3 bg-cyan-400 text-black font-semibold rounded-xl hover:scale-105 hover:shadow-[0_0_20px_rgba(34,211,238,0.4)] transition-all duration-300 ${FOCUS_RING}`}
+          >
             View Projects
           </a>
-          <a href="#about" className="px-8 py-3 border border-cyan-400/50 rounded-xl hover:bg-cyan-400/10 hover:border-cyan-400 transition-all duration-300">
+          <a
+            href="#about"
+            className={`px-6 sm:px-8 py-3 border border-cyan-500/50 dark:border-cyan-400/50 text-slate-900 dark:text-white rounded-xl hover:bg-cyan-400/10 hover:border-cyan-400 transition-all duration-300 ${FOCUS_RING}`}
+          >
             About Me
           </a>
-          <a href="/ABhishk_Singh_General_CV.pdf" download="ABhishk_Singh_General_CV.pdf"
-            className="px-8 py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-xl hover:scale-105 shadow-lg hover:shadow-cyan-400/50 transition-all duration-300">
+          <a
+            href="/ABhishk_Singh_General_CV.pdf"
+            download="ABhishk_Singh_General_CV.pdf"
+            className={`px-6 sm:px-8 py-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-xl hover:scale-105 shadow-lg hover:shadow-cyan-400/50 transition-all duration-300 ${FOCUS_RING}`}
+          >
             Download Resume
           </a>
         </motion.div>
       </div>
 
-      <motion.div 
+      <motion.div
         style={{ y: yBg }}
-        animate={{ y: [0, -15, 0] }} 
+        animate={{ y: [0, -15, 0] }}
         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-        className="relative z-10 w-80 h-80 md:w-[30rem] md:h-[30rem] flex items-center justify-center"
+        className="relative z-10 w-72 h-72 sm:w-80 sm:h-80 md:w-[30rem] md:h-[30rem] flex items-center justify-center shrink-0"
       >
-        <div className="absolute inset-0 opacity-80" aria-hidden="true">
-          <HeroScene />
-        </div>
-        <div className="absolute inset-12 bg-cyan-400/20 blur-[90px] opacity-70" aria-hidden="true" />
-        <div className="relative z-10 p-2 bg-slate-950/70 border border-cyan-300/40 shadow-[0_0_50px_rgba(34,211,238,0.3)] backdrop-blur-sm transition-transform duration-500 hover:scale-[1.02]">
-          <span className="absolute -top-3 left-5 bg-slate-950 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.25em] text-cyan-300">01 / Profile</span>
-          <img src={profile} className="w-72 h-72 md:w-80 md:h-80 object-cover rounded-none border border-cyan-200/70" alt="Abhishek Singh" />
-          <span className="absolute -bottom-3 right-5 border border-cyan-300/30 bg-slate-950/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-300">Building in public</span>
-        </div>
+        <div className="absolute inset-12 z-[1] rounded-full bg-cyan-400/20 blur-[90px] opacity-70" aria-hidden="true" />
+        <motion.div
+          onMouseMove={handlePhotoMouseMove}
+          onMouseLeave={handlePhotoMouseLeave}
+          whileHover={{ scale: 1.04 }}
+          style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 900 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          className="relative z-10 rounded-full shadow-[0_0_50px_rgba(34,211,238,0.3)] cursor-pointer"
+        >
+          <img
+            src={profile}
+            className="w-56 h-64 md:w-[19rem] md:h-[22rem] object-cover object-center rounded-full shadow-[0_0_30px_rgba(34,211,238,0.25)]"
+            alt="Abhishek Singh"
+          />
+        </motion.div>
       </motion.div>
     </section>
   );
