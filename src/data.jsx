@@ -12,30 +12,6 @@ import certi8 from "./assets/certi8.jpg";
 
 export const roles = ["Full Stack Developer", "Applied AI Engineer", "CSE Student", "Tech Enthusiast"];
 
-export const education = [
-  {
-    institution: "Lovely Professional University",
-    location: "Phagwara, Punjab",
-    degree: "B.Tech — Computer Science and Engineering",
-    score: "CGPA: 7.20",
-    period: "Aug '24 – Present",
-  },
-  {
-    institution: "M.V.M Public School",
-    location: "Sonbhadra, Uttar Pradesh",
-    degree: "Intermediate (Class XII)",
-    score: "72.2%",
-    period: "Apr '22 – Mar '23",
-  },
-  {
-    institution: "M.V.M Public School",
-    location: "Sonbhadra, Uttar Pradesh",
-    degree: "Matriculation (Class X)",
-    score: "76%",
-    period: "Apr '20 – Mar '21",
-  },
-];
-
 export const certificates = [
   {
     title: "Oracle AI Database Certified Foundations Associate",

@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
-import { FaGithub, FaLinkedin, FaEnvelope, FaGraduationCap } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { SiLeetcode } from "react-icons/si";
-import { education } from "../data";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950";
@@ -25,26 +24,6 @@ export function About() {
         <br /><br />
         I have solved 200+ DSA problems on LeetCode, secured a Top 10 rank among 100+ teams in a competitive hackathon, and enjoy continuous learning across software engineering, AI, and system design.
       </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12 text-left relative z-10">
-        {education.map((edu, idx) => (
-          <div
-            key={idx}
-            className="rounded-2xl border border-cyan-500/25 dark:border-cyan-400/20 bg-slate-900/90 dark:bg-slate-900/60 p-5 backdrop-blur-sm hover:border-cyan-400/45 transition-colors shadow-lg"
-          >
-            <div className="flex items-center justify-between text-xs text-cyan-300 font-semibold uppercase tracking-wider mb-2">
-              <span className="inline-flex items-center gap-1.5">
-                <FaGraduationCap className="text-cyan-400" />
-                {edu.period}
-              </span>
-              <span className="text-emerald-300">{edu.score}</span>
-            </div>
-            <h3 className="text-white font-display font-semibold text-base">{edu.institution}</h3>
-            <p className="text-gray-300 text-sm mt-1">{edu.degree}</p>
-            <p className="text-gray-400 text-xs mt-1">{edu.location}</p>
-          </div>
-        ))}
-      </div>
 
       <div className="flex flex-wrap justify-center gap-3 sm:gap-5 relative z-10">
         {[
